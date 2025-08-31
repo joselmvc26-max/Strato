@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Strato Shop - Tienda Online</title>
+    <style>
+        :root {
+            --primary: #9b59b6;
+            --secondary: #8e44ad;
+            --accent: #e74c3c;
+            --light: #f5f5f5;
+            --dark: #333;
+            --success: #27ae60;
+        }
+        
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f8f9fa;
+            color: var(--dark);
+        }
+        
+        .header {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 1rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .logo {
+            font-size: 1.8rem;
+            font-weight: bold;
+        }
+        
+        .cart-icon {
+            position: relative;
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+        
+        .cart-badge {
+            background: var(--accent);
+            color: white;
+            border-radius: 50%;
+            padding: 0.2rem 0.5rem;
+            font-size: 0.8rem;
+            position: absolute;
+            top: -8px;
+            right: -8px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 1rem;
+        }
+        
+        .hero {
+            text-align: center;
+            padding: 3rem 1rem;
+            background: linear-gradient(rgba(155, 89, 182, 0.1), rgba(142, 68, 173, 0.1));
+            border-radius: 10px;
+            margin-bottom: 2rem;
+        }
+        
+        .hero h1 {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            color: var(--primary);
+        }
+        
+        .hero p {
+            font-size: 1.2rem;
+            color: #666;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        
+        .filters {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        
+        .filter-group {
+            flex: 1;
+            min-width: 200px;
+            max-width: 300px;
+        }
+        
+        input, select {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+        }
+        
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+        
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 2rem;
+            margin: 2rem 0;
+        }
+        
+        .product-card {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        
+        .product-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+        }
+        
+        .product-image-container {
+            height: 250px;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .product-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.3s;
+        }
+        
+        .product-card:hover .product-image {
+            transform: scale(1.05);
+        }
+        
+        .product-info {
+            padding: 1.5rem;
+        }
+        
+        .product-title {
+            font-size: 1.2rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+            color: var(--dark);
+        }
+        
+        .product-description {
+            color: #666;
+            margin-bottom: 1rem;
+            line-height: 1.4;
+        }
+        
+        .product-price {
+            font-size: 1.4rem;
+            font-weight: bold;
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+        }
+        
+        .product-stock {
+            font-size: 0.9rem;
+            color: #666;
+            margin-bottom: 1rem;
+        }
+        
+        .stock-low {
+            color: var(--accent);
+            font-weight: bold;
+        }
+        
+        .add-to-cart-btn {
+            width: 100%;
+            padding: 1rem;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        
+        .add-to-cart-btn:hover {
+            background: var(--secondary);
+        }
+        
+        .add-to-cart-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+        
+        .cart-container {
+            position: fixed;
+            top: 80px;
+            right: 20px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            padding: 1.5rem;
+            width: 350px;
+            z-index: 1000;
+            display: none;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        
+        .cart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid #eee;
+        }
+        
+        .cart-items {
+            max-height: 300px;
+            overflow-y: auto;
+            margin-bottom: 1.5rem;
+        }
+        
+        .cart-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 0;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .cart-item-info {
+            flex: 1;
+        }
+        
+        .cart-item-name {
+            font-weight: bold;
+            margin-bottom: 0.25rem;
+        }
+        
+        .cart-item-price {
+            color: #666;
+            font-size: 0.9rem;
+        }
+        
+        .cart-item-quantity {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .quantity-btn {
+            background: #eee;
+            border: none;
+            border-radius: 4px;
+            width: 30px;
+            height: 30px;
+            cursor: pointer;
+        }
+        
+        .cart-total {
+            font-size: 1.3rem;
+            font-weight: bold;
+            text-align: right;
+            margin: 1.5rem 0;
+            padding-top: 1rem;
+            border-top: 2px solid #eee;
+        }
+        
+        .checkout-btn {
+            width: 100%;
+            padding: 1rem;
+            background: var(--success);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        
+        .checkout-btn:hover {
+            background: #229954;
+        }
+        
+        .empty-cart {
+            text-align: center;
+            padding: 2rem;
+            color: #666;
+        }
+        
+        .order-success {
+            background: #d4edda;
+            color: #155724;
+            padding: 1.5rem;
+            border-radius: 8px;
+            margin: 2rem 0;
+            text-align: center;
+            display: none;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 3rem;
+            color: #666;
+        }
+        
+        .error-message {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 1rem;
+            border-radius: 8px;
+            margin: 1rem 0;
+            text-align: center;
+            display: none;
+        }
+        
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                gap: 1rem;
+            }
+            
+            .products-grid {
+                grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            }
+            
+            .cart-container {
+                position: fixed;
+                top: auto;
+                bottom: 0;
+                left: 0;
+                right: 0;
+                width: 100%;
+                border-radius: 12px 12px 0 0;
+            }
+            
+            .filters {
+                flex-direction: column;
+            }
+            
+            .filter-group {
+                min-width: 100%;
+                max-width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="header-content">
+            <div class="logo">🛒 Strato Shop</div>
+            <div class="cart-icon" onclick="toggleCart()">
+                🛍️ <span class="cart-badge" id="cart-count">0</span>
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="hero">
+            <h1>Bienvenido a Strato Shop</h1>
+            <p>Descubre los mejores productos al mejor precio. Envíos a todo el país.</p>
+        </div>
+
+        <div class="filters">
+            <div class="filter-group">
+                <input type="text" id="store-search" placeholder="🔍 Buscar productos..." oninput="filterProducts()">
+            </div>
+            <div class="filter-group">
+                <select id="store-category-filter" onchange="filterProducts()">
+                    <option value="">Todas las categorías</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <select id="store-sort" onchange="filterProducts()">
+                    <option value="name">Ordenar por nombre</option>
+                    <option value="price-asc">Precio: Menor a Mayor</option>
+                    <option value="price-desc">Precio: Mayor a Menor</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="error-message" id="error-message">
+            Error al cargar los productos. Por favor, intenta nuevamente.
+        </div>
+
+        <div class="products-grid" id="products-grid">
+            <div class="loading">Cargando productos...</div>
+        </div>
+
+        <div class="order-success" id="order-success">
+            <h3>✅ ¡Pedido realizado con éxito!</h3>
+            <p>Tu orden ha sido procesada. Te contactaremos pronto para coordinar el envío.</p>
+        </div>
+    </div>
+
+    <div class="cart-container" id="cart-container">
+        <div class="cart-header">
+            <h3>🛒 Tu Carrito</h3>
+            <button onclick="toggleCart()" style="background:none; border:none; font-size:1.5rem; cursor:pointer;">×</button>
+        </div>
+        
+        <div class="cart-items" id="cart-items">
+            <div class="empty-cart">Tu carrito está vacío</div>
+        </div>
+        
+        <div class="cart-total" id="cart-total">Total: $0.00</div>
+        <button class="checkout-btn" onclick="checkout()">Finalizar Compra</button>
+    </div>
+
+    <script>
+        let products = [];
+        let cart = [];
+        let categories = [];
+
+        // Cargar productos desde el sistema principal
+        async function loadProducts() {
+            try {
+                const response = await fetch('get-products.php');
+                const data = await response.json();
+                
+                if (data.success) {
+                    products = data.products;
+                    updateProductsDisplay();
+                    updateCategoryFilter();
+                } else {
+                    showError('Error al cargar productos');
+                }
+            } catch (error) {
+                showError('Error de conexión');
+                console.error('Error:', error);
+            }
+        }
+
+        // Mostrar error
+        function showError(message) {
+            const errorDiv = document.getElementById('error-message');
+            errorDiv.textContent = message;
+            errorDiv.style.display = 'block';
+        }
+
+        // Actualizar visualización de productos
+        function updateProductsDisplay() {
+            const grid = document.getElementById('products-grid');
+            const searchTerm = document.getElementById('store-search').value.toLowerCase();
+            const category = document.getElementById('store-category-filter').value;
+            const sortBy = document.getElementById('store-sort').value;
+
+            let filteredProducts = products.filter(product => 
+                product.quantity > 0 && // Solo productos con stock
+                (product.product.toLowerCase().includes(searchTerm) ||
+                 product.description.toLowerCase().includes(searchTerm) ||
+                 product.category.toLowerCase().includes(searchTerm))
+            );
+
+            if (category) {
+                filteredProducts = filteredProducts.filter(product => product.category === category);
+            }
+
+            // Ordenar
+            switch(sortBy) {
+                case 'price-asc':
+                    filteredProducts.sort((a, b) => a.price - b.price);
+                    break;
+                case 'price-desc':
+                    filteredProducts.sort((a, b) => b.price - a.price);
+                    break;
+                default:
+                    filteredProducts.sort((a, b) => a.product.localeCompare(b.product));
+            }
+
+            if (filteredProducts.length === 0) {
+                grid.innerHTML = '<div class="empty-cart">No se encontraron productos</div>';
+                return;
+            }
+
+            grid.innerHTML = filteredProducts.map(product => `
+                <div class="product-card">
+                    <div class="product-image-container">
+                        ${product.image ? 
+                            `<img src="${product.image}" class="product-image" alt="${product.product}">` : 
+                            `<div style="height:100%; display:flex; align-items:center; justify-content:center; background:#f0f0f0; color:#666;">
+                                <span>Sin imagen</span>
+                            </div>`
+                        }
+                    </div>
+                    <div class="product-info">
+                        <h3 class="product-title">${product.product}</h3>
+                        <p class="product-description">${product.description}</p>
+                        <div class="product-price">$${product.price.toFixed(2)}</div>
+                        <div class="product-stock ${product.quantity <= 3 ? 'stock-low' : ''}">
+                            ${product.quantity > 0 ? `Stock: ${product.quantity}` : 'Agotado'}
+                            ${product.quantity <= 3 && product.quantity > 0 ? ' (Últimas unidades)' : ''}
+                        </div>
+                        <button class="add-to-cart-btn" onclick="addToCart(${product.id})" 
+                            ${product.quantity === 0 ? 'disabled' : ''}>
+                            ${product.quantity === 0 ? 'Agotado' : 'Agregar al carrito'}
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Actualizar filtro de categorías
+        function updateCategoryFilter() {
+            const categoryFilter = document.getElementById('store-category-filter');
+            categories = [...new Set(products.map(p => p.category))];
+            
+            categoryFilter.innerHTML = '<option value="">Todas las categorías</option>';
+            categories.forEach(category => {
+                const option = document.createElement('option');
+                option.value = category;
+                option.textContent = category;
+                categoryFilter.appendChild(option);
+            });
+        }
+
+        // Filtrar productos
+        function filterProducts() {
+            updateProductsDisplay();
+        }
+
+        // Funciones del carrito
+        function addToCart(productId) {
+            const product = products.find(p => p.id === productId);
+            if (!product) return;
+
+            const existingItem = cart.find(item => item.id === productId);
+            
+            if (existingItem) {
+                if (existingItem.quantity + 1 > product.quantity) {
+                    alert('No hay suficiente stock disponible');
+                    return;
+                }
+                existingItem.quantity += 1;
+            } else {
+                cart.push({
+                    id: product.id,
+                    name: product.product,
+                    price: product.price,
+                    quantity: 1
+                });
+            }
+
+            updateCart();
+            
+            // Feedback visual
+            const button = event.target;
+            button.textContent = '¡Agregado!';
+            setTimeout(() => {
+                button.textContent = 'Agregar al carrito';
+            }, 1000);
+        }
+
+        function updateCart() {
+            const cartItems = document.getElementById('cart-items');
+            const cartTotal = document.getElementById('cart-total');
+            const cartCount = document.getElementById('cart-count');
+
+            if (cart.length === 0) {
+                cartItems.innerHTML = '<div class="empty-cart">Tu carrito está vacío</div>';
+                cartTotal.textContent = 'Total: $0.00';
+                cartCount.textContent = '0';
+                return;
+            }
+
+            let total = 0;
+            cartItems.innerHTML = cart.map(item => {
+                const itemTotal = item.price * item.quantity;
+                total += itemTotal;
+                
+                return `
+                    <div class="cart-item">
+                        <div class="cart-item-info">
+                            <div class="cart-item-name">${item.name}</div>
+                            <div class="cart-item-price">$${item.price.toFixed(2)} c/u</div>
+                        </div>
+                        <div class="cart-item-quantity">
+                            <button class="quantity-btn" onclick="updateQuantity(${item.id}, -1)">-</button>
+                            <span>${item.quantity}</span>
+                            <button class="quantity-btn" onclick="updateQuantity(${item.id}, 1)">+</button>
+                        </div>
+                        <div>$${itemTotal.toFixed(2)}</div>
+                    </div>
+                `;
+            }).join('');
+
+            cartTotal.textContent = `Total: $${total.toFixed(2)}`;
+            cartCount.textContent = cart.reduce((sum, item) => sum + item.quantity, 0);
+        }
+
+        function updateQuantity(productId, change) {
+            const item = cart.find(item => item.id === productId);
+            if (!item) return;
+
+            const product = products.find(p => p.id === productId);
+            if (!product) return;
+
+            const newQuantity = item.quantity + change;
+            
+            if (newQuantity <= 0) {
+                cart = cart.filter(item => item.id !== productId);
+            } else if (newQuantity > product.quantity) {
+                alert('No hay suficiente stock disponible');
+                return;
+            } else {
+                item.quantity = newQuantity;
+            }
+
+            updateCart();
+        }
+
+        function toggleCart() {
+            const cartContainer = document.getElementById('cart-container');
+            cartContainer.style.display = cartContainer.style.display === 'block' ? 'none' : 'block';
+        }
+
+        async function checkout() {
+            if (cart.length === 0) {
+                alert('El carrito está vacío');
+                return;
+            }
+
+            try {
+                const response = await fetch('process-order.php', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        items: cart,
+                        customerInfo: {
+                            // Aquí podrías agregar un formulario para datos del cliente
+                            name: 'Cliente Online',
+                            email: 'cliente@email.com',
+                            phone: '000-000-0000'
+                        }
+                    })
+                });
+
+                const result = await response.json();
+                
+                if (result.success) {
+                    // Mostrar éxito
+                    document.getElementById('order-success').style.display = 'block';
+                    cart = [];
+                    updateCart();
+                    toggleCart();
+                    
+                    // Recargar productos para actualizar stock
+                    loadProducts();
+                    
+                    setTimeout(() => {
+                        document.getElementById('order-success').style.display = 'none';
+                    }, 5000);
+                } else {
+                    alert('Error al procesar la orden: ' + result.message);
+                }
+            } catch (error) {
+                alert('Error de conexión');
+                console.error('Error:', error);
+            }
+        }
+
+        // Inicializar
+        document.addEventListener('DOMContentLoaded', () => {
+            loadProducts();
+            
+            // Cerrar carrito al hacer clic fuera
+            document.addEventListener('click', (e) => {
+                const cartContainer = document.getElementById('cart-container');
+                if (cartContainer.style.display === 'block' && 
+                    !cartContainer.contains(e.target) && 
+                    !e.target.closest('.cart-icon')) {
+                    cartContainer.style.display = 'none';
+                }
+            });
+        });
+    </script>
+</body>
+</html>
